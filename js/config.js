@@ -6,10 +6,37 @@
    · uncolored / solid 파일이 없으면 color 모델에 점토색 / 금속색을 자동으로 입혀 보여줍니다.
    · color 파일도 없으면 "3D 모델 준비 중" 으로 자리를 비워 둡니다.
    ───────────────────────────────────────────── */
+// 위에 적힌 캐릭터가 첫 번째로 나오고, 사이트를 열 때 먼저 보입니다
 window.CHARACTERS = [
   {
-    id: "lula",                       // css/themes.css 의 data-character 이름과 같아야 합니다
+    id: "nula",
     number: "01",
+    name: "NULA",
+    nameArt: "assets/typography/nula-name.svg",
+    role: "당분 탐지 담당",
+    description: "안테나로 숨은 당분을 척척 찾아낸다. 다만 덤벙대다 꼭 하나씩 흘리고 온다.",
+    tile: "#d3e8b8",
+    models: {
+      color:     "assets/models/nula-color.glb",
+      uncolored: "assets/models/nula-uncolored.glb",
+      solid:     "assets/models/nula-solid.glb",
+    },
+    // 룰라보다 작은 캐릭터라 0.765 배로 보여줍니다 (안테나 포함 키 기준. 1 이면 룰라와 같은 키)
+    fit: { rotate: 0, scale: 0.765, lift: 0 },
+    typography: { src: "assets/typography/nula.png", left: 3.2, top: 11.8, width: 93.5 },
+    // 선택 버튼 얼굴 그림. faceWidth / faceTop 은 버튼 크기에 대한 % 입니다
+    face: "assets/characters/nula-face.svg", faceWidth: 77, faceTop: 4,
+    // 턴어라운드 그림과, 눌렀을 때 3D 모델이 돌아갈 각도
+    views: [
+      { label: "정면",   src: "assets/characters/nula-front.svg",   angle: 0 },
+      { label: "반측면", src: "assets/characters/nula-quarter.svg", angle: 35 },
+      { label: "측면",   src: "assets/characters/nula-side.svg",    angle: 90 },
+      { label: "뒷면",   src: "assets/characters/nula-back.svg",    angle: 180 },
+    ],
+  },
+  {
+    id: "lula",                       // css/themes.css 의 data-character 이름과 같아야 합니다
+    number: "02",
     name: "LULA",
     nameArt: "assets/typography/lula-name.svg",   // 이름 글자 그림 (지우면 일반 글씨로 나옵니다)
     role: "별사탕 정제 담당",
@@ -32,32 +59,6 @@ window.CHARACTERS = [
       { label: "반측면", src: "assets/characters/lula-quarter.svg", angle: 35 },
       { label: "측면",   src: "assets/characters/lula-side.svg",    angle: 90 },
       { label: "뒷면",   src: "assets/characters/lula-back.svg",    angle: 180 },
-    ],
-  },
-  {
-    id: "nula",
-    number: "02",
-    name: "NULA",
-    nameArt: "assets/typography/nula-name.svg",
-    role: "당분 탐지 담당",
-    description: "안테나로 숨은 당분을 척척 찾아낸다. 다만 덤벙대다 꼭 하나씩 흘리고 온다.",
-    tile: "#d3e8b8",
-    models: {
-      color:     "assets/models/nula-color.glb",
-      uncolored: "assets/models/nula-uncolored.glb",
-      solid:     "assets/models/nula-solid.glb",
-    },
-    // 룰라보다 작은 캐릭터라 0.765 배로 보여줍니다 (안테나 포함 키 기준. 1 이면 룰라와 같은 키)
-    fit: { rotate: 0, scale: 0.765, lift: 0 },
-    typography: { src: "assets/typography/nula.png", left: 3.2, top: 11.8, width: 93.5 },
-    // 선택 버튼 얼굴 그림. faceWidth / faceTop 은 버튼 크기에 대한 % 입니다
-    face: "assets/characters/nula-face.svg", faceWidth: 77, faceTop: 4,
-    // 턴어라운드 그림과, 눌렀을 때 3D 모델이 돌아갈 각도
-    views: [
-      { label: "정면",   src: "assets/characters/nula-front.svg",   angle: 0 },
-      { label: "반측면", src: "assets/characters/nula-quarter.svg", angle: 35 },
-      { label: "측면",   src: "assets/characters/nula-side.svg",    angle: 90 },
-      { label: "뒷면",   src: "assets/characters/nula-back.svg",    angle: 180 },
     ],
   },
 ];
