@@ -1,0 +1,47 @@
+/* ─────────────────────────────────────────────
+   색상 설정 파일 — 색을 바꾸고 싶으면 이 파일만 고치세요.
+   캐릭터(lula / nula) × 모드(color / uncolored / solid) 조합입니다.
+
+   --bg-hi / --bg-mid / --bg-lo : 배경 그라데이션 (밝은 곳 → 중간 → 어두운 곳)
+   --ink / --ink-soft           : 제목 글씨 / 보조 글씨
+   --line                       : 구분선·버튼 테두리
+   --card / --card-on           : 기본 버튼 / 선택된 캐릭터 버튼
+   --mode-on                    : 선택된 모드 버튼 (글씨는 항상 흰색)
+   --accent                     : 점·체크 표시 포인트 색
+   --disc-top / --disc-edge / --disc-side : 받침대 윗면 / 테두리 빛 / 옆면
+   ───────────────────────────────────────────── */
+
+/* LULA — 코랄 */
+[data-character="lula"][data-mode="color"] {
+  --bg-hi: #fbebe1;  --bg-mid: #ecbfb5;  --bg-lo: #c78a86;
+  --ink: #382a32;    --ink-soft: #60454a; --line: #a7736e;
+  --card: #f8dfd880; --card-on: #f7dfd7;  --chip: #f7e3dcd9;
+  --mode-on: #3c2e36; --mode-on-line: #3c2e36; --accent: #d8705f;
+  --disc-top: #d9c3c1; --disc-edge: #fff0e9; --disc-side: #9c8184;
+}
+/* NULA — 연두 */
+[data-character="nula"][data-mode="color"] {
+  --bg-hi: #fbffea;  --bg-mid: #d8e5cd;  --bg-lo: #a3b9a3;
+  --ink: #28362d;    --ink-soft: #465549; --line: #869a83;
+  --card: #eef4e580; --card-on: #e9efdb;  --chip: #f0f5e6d9;
+  --mode-on: #2d3c33; --mode-on-line: #2d3c33; --accent: #7fae50;
+  --disc-top: #cbdabf; --disc-edge: #fbfff0; --disc-side: #889f85;
+}
+/* UNCOLORED — 따뜻한 차콜·베이지 */
+[data-mode="uncolored"] {
+  --bg-hi: #83776a;  --bg-mid: #5b5149;  --bg-lo: #2e2926;
+  --ink: #fbf5ea;    --ink-soft: #e2d8c9; --line: #a39586;
+  --card: #f5e9d81f; --card-on: #f5e9d847; --chip: #3a332ed9;
+  --mode-on: #1d1917; --mode-on-line: #cdbfac; --accent: #e0a08f;
+  --disc-top: #94887b; --disc-edge: #efe3d2; --disc-side: #51483f;
+}
+/* SOLID — 메탈릭 네이비·그레이 */
+[data-mode="solid"] {
+  --bg-hi: #67748a;  --bg-mid: #39445a;  --bg-lo: #131926;
+  --ink: #ffffff;    --ink-soft: #d3dae6; --line: #8593a9;
+  --card: #dfe8f81c; --card-on: #dfe8f83d; --chip: #1f2839d9;
+  --mode-on: #0c111c; --mode-on-line: #a9b7cd; --accent: #ef9484;
+  --disc-top: #69778d; --disc-edge: #dbe6f7; --disc-side: #2c3648;
+}
+[data-character="nula"][data-mode="uncolored"],
+[data-character="nula"][data-mode="solid"] { --accent: #b5d98a; }
