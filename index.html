@@ -38,6 +38,10 @@
     <div class="typo" id="typo" aria-hidden="true"></div>
     <canvas id="scene" tabindex="0" role="img" aria-label="3D 캐릭터 뷰어"></canvas>
     <canvas id="ghost" aria-hidden="true"></canvas>
+    <!-- 3D 모델이 아직 없을 때 받침대에 세우는 그림 -->
+    <div class="poster" id="poster"><img alt="" draggable="false"></div>
+    <!-- 장비 보기 버튼은 js/config.js 의 items 로 자동 생성됩니다 -->
+    <div class="loadout" id="loadout" role="group" aria-label="장비 보기" hidden></div>
     <p class="view-label"><i aria-hidden="true"></i><span id="viewLabel">360° VIEW</span></p>
     <div class="status" id="status" role="status">
       <svg class="status-move" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>

@@ -1,5 +1,5 @@
 /* 3D 뷰어: 모델 불러오기, 조명, 받침대, 카메라. 보통은 고칠 필요가 없습니다. */
-window.createViewer = function ({ canvas, ghost, onTurn }) {
+window.createViewer = function ({ canvas, ghost, onTurn, onLayout }) {
   const T = window.THREE;
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -71,7 +71,7 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
     solid: { color: 0xc2cbd8, roughness: .36, metalness: .62 },
   };
   const derived = (mats, mode) => {
-    const make = (m) => new T.MeshStandardMaterial({ ...LOOKS[mode], normalMap: m.normalMap || null, normalScale: m.normalScale ? m.normalScale.clone() : undefined, flatShading: !!m.flatShading, side: m.side });
+    const make = (m) => new T.MeshStandardMaterial({ ...LOOKS[mode], normalMap: m.normalMap || null, normalScale: m.normalScale ? m.normalScale.clone().multiplyScalar(mode === "solid" ? .6 : 1) : undefined, flatShading: !!m.flatShading, side: m.side });
     return Array.isArray(mats) ? mats.map(make) : make(mats);
   };
 
@@ -134,7 +134,7 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
     // 키 2, 폭은 받침대를 넘지 않게
     const k = Math.min(HEIGHT / size.y, (R * 1.9) / Math.max(size.x, size.z)) * (fit.scale || 1);
     root.position.sub(new T.Vector3(mid.x, box.min.y, mid.z));
-    holder.userData.k = k; holder.scale.setScalar(k); holder.position.y = (fit.lift || 0) - .04 - target.y;
+    holder.userData.k = k; holder.userData.fan = root.getObjectByName("fan_spin"); holder.scale.setScalar(k); holder.position.y = (fit.lift || 0) - .04 - target.y;
     return (root.userData.holder = holder);
   };
 
@@ -193,6 +193,9 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
       if (tint.left <= 0) tint = null;
       invalidate();
     }
+    /* 모델 안에 fan_spin 이라는 부품이 있으면 계속 돌립니다 */
+    const fan = current && current.userData.fan;
+    if (fan && !reduced.matches) { fan.rotation.z -= dt * 2.6; invalidate(); }
     controls.update(); render();
   }
   controls.addEventListener("change", invalidate);
@@ -211,9 +214,11 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
     view.position.setFromSpherical(new T.Spherical(base, Math.PI / 2 - ELEVATION, 0)).add(target); view.lookAt(target);
     if (!resize.ready) { home(); resize.ready = true; }
     else camera.position.sub(target).setLength(base * zoom).add(target);
-    controls.update(); render();
+    view.updateMatrixWorld(); controls.update(); render(); onLayout();
   }
-  function home() { camera.position.setFromSpherical(new T.Spherical(base, Math.PI / 2 - ELEVATION, 0)).add(target); }
+  /* 처음 보여줄 각도. 시점 초기화를 누르면 여기로 돌아옵니다 */
+  const homeView = { theta: 0, phi: Math.PI / 2 - ELEVATION, zoom: 1 };
+  function home() { camera.position.setFromSpherical(new T.Spherical(base * homeView.zoom, homeView.phi, homeView.theta)).add(target); }
 
   /* 직전 화면을 잠깐 겹쳐 두고 사라지게 해서 부드럽게 전환 */
   let ghostAnim;
@@ -250,10 +255,15 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
   }
   function reset() {
     // 여러 바퀴 돌렸어도 가장 가까운 방향으로 돌아옵니다
-    goal = { radius: base, phi: Math.PI / 2 - ELEVATION, theta: 0 }; last = performance.now(); invalidate();
+    goal = { radius: base, phi: homeView.phi, theta: homeView.theta }; last = performance.now(); invalidate();
   }
 
   return {
+    /* 받침대 위 바닥이 화면 아래에서 몇 px 인지, 3D 길이 1 이 몇 px 인지 */
+    ground() {
+      const at = (y) => (1 - new T.Vector3(0, y, 0).project(view).y) / 2 * canvas.clientHeight, floorY = at(-.04);
+      view.updateMatrixWorld(); return { bottom: canvas.clientHeight - floorY, unit: floorY - at(.96) };
+    },
     load, face,
     /* 지금 캐릭터를 내보내면서 받침대 색을 새 캐릭터 색으로 바꿉니다 */
     leave(colors, shadow) {
@@ -264,7 +274,8 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
       return current && from > .01 ? play(270, (t) => { const e = t * t * t; pose(from * (1 - e), turn + e * 1.5); }) : Promise.resolve();
     },
     /* 새 캐릭터를 정면으로 세웁니다 */
-    enter(root, { fit, look }) {
+    enter(root, { fit, look, start }) {
+      homeView.theta = T.MathUtils.degToRad((start && start.turn) || 0); homeView.phi = Math.PI / 2 - ELEVATION - T.MathUtils.degToRad((start && start.tilt) || 0);
       if (current) pivot.remove(current);
       current = null; home(); controls.update();
       if (root) { dress(root, look); pivot.add((current = place(root, fit || {}))); }
@@ -290,7 +301,7 @@ window.createViewer = function ({ canvas, ghost, onTurn }) {
         }
         topMat.color.set(colors.top); sideMat.color.set(colors.side); edgeMat.color.set(colors.edge);
         tint = null; if (!motion) pose(1, 0);
-        floor.material.opacity = shadow;
+        floor.material.opacity = shadow; invalidate();
         controls.enabled = !!root;
       });
     },
